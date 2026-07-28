@@ -6,6 +6,7 @@
 /* ── Global body ── */
 .fi-body {
     background: #0c1222 !important;
+    font-family: 'Inter', system-ui, sans-serif !important;
 }
 
 /* ── Sidebar ── */
@@ -56,17 +57,59 @@
 
 /* ── Stat widgets ── */
 .fi-wi-stats-overview-stat {
-    background: rgba(30, 41, 59, 0.6) !important;
-    border: 1px solid rgba(51, 65, 85, 0.35) !important;
-    border-radius: 1rem !important;
+    background: rgba(30, 41, 59, 0.45) !important;
+    border: 1px solid rgba(51, 65, 85, 0.25) !important;
+    border-radius: 14px !important;
+    backdrop-filter: blur(8px);
 }
 
-/* ── Page header ── */
+/* ── Filament Form Section Cards ── */
+.fi-section,
+.fi-fo-field-wrp {
+    background: transparent !important;
+}
+
+.fi-section-content {
+    background: rgba(30, 41, 59, 0.3) !important;
+    border: 1px solid rgba(51, 65, 85, 0.2) !important;
+    border-radius: 12px !important;
+    padding: 16px !important;
+}
+
+/* Form Inputs */
+.fi-input,
+.fi-select-input,
+textarea.fi-input {
+    background: rgba(15, 23, 42, 0.6) !important;
+    border: 1px solid rgba(51, 65, 85, 0.3) !important;
+    border-radius: 10px !important;
+    color: #f1f5f9 !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.fi-input:focus,
+.fi-select-input:focus,
+textarea.fi-input:focus {
+    border-color: rgba(99, 102, 241, 0.5) !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+}
+
+/* Input labels */
+.fi-fo-field-wrp-label label {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    color: #94a3b8 !important;
+}
+
+/* Page header */
 .fi-header-heading {
     letter-spacing: -0.015em;
+    color: #f8fafc !important;
 }
 
-/* ── Navigation group labels ── */
+/* Navigation group labels */
 .fi-sidebar-group-label {
     letter-spacing: 0.06em;
     font-size: 0.65rem !important;

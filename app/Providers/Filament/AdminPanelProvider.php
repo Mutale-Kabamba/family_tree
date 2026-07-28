@@ -7,6 +7,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -44,6 +45,18 @@ class AdminPanelProvider extends PanelProvider
                     ->label('System Administration')
                     ->collapsed(),
             ])
+            ->navigationItems([
+                NavigationItem::make('Users')
+                    ->url(fn () => \App\Filament\Pages\MyFamilyPage::getUrl())
+                    ->icon('heroicon-o-users')
+                    ->group('System Administration')
+                    ->sort(1)
+                    ->isActiveWhen(fn () => request()->routeIs('filament.admin.pages.my-family-page')),
+            ])
+            ->renderHook(
+                'panels::user-menu.before',
+                fn () => '<a href="/" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:10px;font-size:11px;font-weight:700;background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.25);text-decoration:none;margin-right:12px;transition:all .15s ease;" onmouseenter="this.style.background=\'rgba(16,185,129,.25)\'" onmouseleave="this.style.background=\'rgba(16,185,129,.12)\'">🌐 View Public Tree</a>'
+            )
             ->renderHook(
                 'panels::head.end',
                 fn () => '<link rel="stylesheet" href="' . asset('css/filament-custom.css') . '">'

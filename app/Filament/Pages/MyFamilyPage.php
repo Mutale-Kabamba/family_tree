@@ -13,13 +13,14 @@ use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 class MyFamilyPage extends Page implements HasForms
 {
     use InteractsWithForms;
 
-    protected static ?string $navigationIcon = 'heroicon-o-home';
+    protected static ?string $navigationIcon = 'heroicon-o-home-modern';
+
+    protected static ?string $navigationGroup = null;
 
     protected static ?string $navigationLabel = 'My Family';
 
@@ -35,16 +36,22 @@ class MyFamilyPage extends Page implements HasForms
     // Search query for All System Users tab
     public string $userSearch = '';
 
-    // Spouse form state
+    // Form states
     public ?array $spouseData = [];
-
-    // Offspring form state
     public ?array $offspringData = [];
+    public ?array $editChildData = [];
+    public ?array $editSpouseData = [];
+
+    // Modal state IDs
+    public ?int $editingChildId = null;
+    public ?int $editingSpouseId = null;
 
     public function mount(): void
     {
         $this->spouseForm->fill();
         $this->offspringForm->fill();
+        $this->editChildForm->fill();
+        $this->editSpouseForm->fill();
     }
 
     public function setTab(string $tab): void
@@ -54,7 +61,7 @@ class MyFamilyPage extends Page implements HasForms
 
     protected function getForms(): array
     {
-        return ['spouseForm', 'offspringForm'];
+        return ['spouseForm', 'offspringForm', 'editChildForm', 'editSpouseForm'];
     }
 
     public function spouseForm(Form $form): Form
@@ -162,6 +169,198 @@ class MyFamilyPage extends Page implements HasForms
             ])
             ->columns(2)
             ->statePath('offspringData');
+    }
+
+    public function editChildForm(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\TextInput::make('first_name')
+                    ->label('First Name *')
+                    ->required()
+                    ->maxLength(255),
+
+                Forms\Components\TextInput::make('last_name')
+                    ->label('Last Name *')
+                    ->required()
+                    ->maxLength(255),
+
+                Forms\Components\TextInput::make('maiden_name')
+                    ->label('Maiden Name (Optional)')
+                    ->nullable()
+                    ->maxLength(255),
+
+                Forms\Components\Select::make('gender')
+                    ->label('Gender *')
+                    ->options(['male' => 'Male', 'female' => 'Female', 'other' => 'Other'])
+                    ->required(),
+
+                Forms\Components\DatePicker::make('birth_date')
+                    ->label('Birth Date')
+                    ->nullable(),
+
+                Forms\Components\Textarea::make('bio')
+                    ->label('Biography / Notes')
+                    ->rows(3)
+                    ->nullable()
+                    ->columnSpanFull(),
+            ])
+            ->columns(2)
+            ->statePath('editChildData');
+    }
+
+    public function editSpouseForm(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\TextInput::make('first_name')
+                    ->label('First Name *')
+                    ->required()
+                    ->maxLength(255),
+
+                Forms\Components\TextInput::make('last_name')
+                    ->label('Last Name *')
+                    ->required()
+                    ->maxLength(255),
+
+                Forms\Components\Select::make('gender')
+                    ->label('Gender *')
+                    ->options(['male' => 'Male', 'female' => 'Female', 'other' => 'Other'])
+                    ->required(),
+
+                Forms\Components\Select::make('status')
+                    ->label('Relationship Type *')
+                    ->options([
+                        'married'    => '💍 Married',
+                        'fiance'     => '💎 Fiancé / Fiancée',
+                        'girlfriend' => '❤️ Girlfriend / Boyfriend',
+                        'co-parent'  => '👶 Co-Parent (Unmarried)',
+                        'partnered'  => '🤝 Partnered',
+                        'divorced'   => '💔 Divorced',
+                        'widowed'    => '🕊️ Widowed',
+                    ])
+                    ->required(),
+
+                Forms\Components\DatePicker::make('marriage_date')
+                    ->label('Marriage / Partnership Date')
+                    ->nullable(),
+            ])
+            ->columns(2)
+            ->statePath('editSpouseData');
+    }
+
+    public function openEditChildModal(int $childId): void
+    {
+        $child = FamilyMember::find($childId);
+        if (!$child) return;
+
+        $this->editingChildId = $childId;
+        $this->editChildForm->fill([
+            'first_name'  => $child->first_name,
+            'last_name'   => $child->last_name,
+            'maiden_name' => $child->maiden_name,
+            'gender'      => $child->gender,
+            'birth_date'  => $child->birth_date?->format('Y-m-d'),
+            'bio'         => $child->bio,
+        ]);
+    }
+
+    public function updateChild(): void
+    {
+        if (!$this->editingChildId) return;
+
+        $child = FamilyMember::find($this->editingChildId);
+        if (!$child) return;
+
+        // Use statePath array directly — getState() returns nested data when statePath is set
+        $data = $this->editChildData ?? [];
+        $child->update([
+            'first_name'  => $data['first_name'] ?? $child->first_name,
+            'last_name'   => $data['last_name']  ?? $child->last_name,
+            'maiden_name' => $data['maiden_name'] ?? null,
+            'gender'      => $data['gender']      ?? $child->gender,
+            'birth_date'  => $data['birth_date']  ?? null,
+            'bio'         => $data['bio']          ?? null,
+        ]);
+
+        $this->editingChildId = null;
+        Notification::make()->title("Updated {$child->full_name}'s details successfully!")->success()->send();
+    }
+
+    public function closeEditChildModal(): void
+    {
+        $this->editingChildId = null;
+    }
+
+    public function openEditSpouseModal(int $spouseId): void
+    {
+        $user = Auth::user();
+        $member = $user?->familyMember;
+        $spouse = FamilyMember::find($spouseId);
+        if (!$spouse || !$member) return;
+
+        $partnership = Partnership::where(function ($q) use ($member, $spouse) {
+            $q->where('person_1_id', $member->id)->where('person_2_id', $spouse->id);
+        })->orWhere(function ($q) use ($member, $spouse) {
+            $q->where('person_1_id', $spouse->id)->where('person_2_id', $member->id);
+        })->first();
+
+        $this->editingSpouseId = $spouseId;
+        $this->editSpouseForm->fill([
+            'first_name'    => $spouse->first_name,
+            'last_name'     => $spouse->last_name,
+            'gender'        => $spouse->gender,
+            'status'        => $partnership?->status ?? 'married',
+            'marriage_date' => $partnership?->marriage_date?->format('Y-m-d'),
+        ]);
+    }
+
+    public function updateSpouse(): void
+    {
+        if (!$this->editingSpouseId) return;
+
+        $user = Auth::user();
+        $member = $user?->familyMember;
+        $spouse = FamilyMember::find($this->editingSpouseId);
+        if (!$spouse || !$member) return;
+
+        // Use statePath array directly — getState() returns nested data when statePath is set
+        $data = $this->editSpouseData ?? [];
+        $spouse->update([
+            'first_name' => $data['first_name'] ?? $spouse->first_name,
+            'last_name'  => $data['last_name']  ?? $spouse->last_name,
+            'gender'     => $data['gender']      ?? $spouse->gender,
+        ]);
+
+        // Upsert partnership: create if it doesn't exist (e.g. co-parent via parent_child only)
+        $partnership = Partnership::where(function ($q) use ($member, $spouse) {
+            $q->where('person_1_id', $member->id)->where('person_2_id', $spouse->id);
+        })->orWhere(function ($q) use ($member, $spouse) {
+            $q->where('person_1_id', $spouse->id)->where('person_2_id', $member->id);
+        })->first();
+
+        if ($partnership) {
+            $partnership->update([
+                'status'        => $data['status'] ?? $partnership->status,
+                'marriage_date' => $data['marriage_date'] ?? $partnership->marriage_date,
+            ]);
+        } else {
+            // No formal partnership row yet — create one (covers co-parent-only relationships)
+            Partnership::create([
+                'person_1_id'   => $member->id,
+                'person_2_id'   => $spouse->id,
+                'status'        => $data['status'] ?? 'partnered',
+                'marriage_date' => $data['marriage_date'] ?? null,
+            ]);
+        }
+
+        $this->editingSpouseId = null;
+        Notification::make()->title("Updated {$spouse->full_name}'s details successfully!")->success()->send();
+    }
+
+    public function closeEditSpouseModal(): void
+    {
+        $this->editingSpouseId = null;
     }
 
     public function addSpouse(): void
