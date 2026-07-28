@@ -103,7 +103,7 @@ class DashboardController extends Controller
             'spouse_first_name' => 'required|string|max:255',
             'spouse_last_name' => 'required|string|max:255',
             'spouse_gender' => 'required|in:male,female,other',
-            'status' => 'required|in:married,divorced,partnered',
+            'status' => 'required|in:married,fiance,girlfriend,co-parent,divorced,widowed,partnered',
             'marriage_date' => 'nullable|date',
         ]);
 

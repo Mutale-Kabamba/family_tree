@@ -12,11 +12,14 @@ use Filament\Tables\Table;
 
 class FamilyMemberResource extends Resource
 {
+
     protected static ?string $model = FamilyMember::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
 
-    protected static ?string $navigationGroup = 'Family Lineage';
+    protected static ?string $navigationGroup = 'System Administration';
+
+    protected static bool $shouldRegisterNavigation = false;
 
     public static function form(Form $form): Form
     {
@@ -141,12 +144,15 @@ class FamilyMemberResource extends Resource
                     ]),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->visible(fn () => auth()->user()?->isSuperAdmin()),
+                Tables\Actions\DeleteAction::make()
+                    ->visible(fn () => auth()->user()?->isSuperAdmin()),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->visible(fn () => auth()->user()?->isSuperAdmin()),
                 ]),
             ]);
     }

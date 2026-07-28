@@ -430,11 +430,15 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Partnership Status *</label>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Relationship Status *</label>
                         <select name="status" required class="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                            <option value="married">Married</option>
-                            <option value="partnered">Partnered</option>
-                            <option value="divorced">Divorced</option>
+                            <option value="married">Married (Wife / Husband)</option>
+                            <option value="fiance">Fiancé / Fiancée</option>
+                            <option value="girlfriend">Girlfriend / Boyfriend</option>
+                            <option value="co-parent">Baby Mama / Baby Daddy / Co-Parent</option>
+                            <option value="partnered">Partner / Long-term Relationship</option>
+                            <option value="divorced">Divorced (Ex-Spouse / Ex-Partner)</option>
+                            <option value="widowed">Widowed</option>
                         </select>
                     </div>
 

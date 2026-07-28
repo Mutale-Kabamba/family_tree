@@ -262,18 +262,22 @@ class FamilyMember extends Model
             return asset('storage/' . $this->avatar_path);
         }
 
-        // Inline SVG data URI — no external dependency, always renders
         $initials = strtoupper(substr($this->first_name ?? '?', 0, 1) . substr($this->last_name ?? '', 0, 1));
 
-        [$bg, $fg] = match (strtolower($this->gender ?? '')) {
-            'male'   => ['4F46E5', 'ffffff'], // Indigo
-            'female' => ['DB2777', 'ffffff'], // Pink
-            default  => ['7C3AED', 'ffffff'], // Violet
+        [$from, $to] = match (strtolower($this->gender ?? '')) {
+            'male'   => ['4F46E5', '7C3AED'], // Indigo → Violet
+            'female' => ['EC4899', 'F43F5E'], // Pink → Rose
+            default  => ['8B5CF6', '6366F1'], // Violet → Indigo
         };
 
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">';
-        $svg .= '<rect width="128" height="128" rx="64" fill="#' . $bg . '"/>';
-        $svg .= '<text x="64" y="64" dominant-baseline="central" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="52" font-weight="700" fill="#' . $fg . '">' . htmlspecialchars($initials) . '</text>';
+        $gid = 'g' . ($this->id ?? rand(1000, 9999));
+        $svg  = '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">';
+        $svg .= '<defs><linearGradient id="' . $gid . '" x1="0%" y1="0%" x2="100%" y2="100%">';
+        $svg .= '<stop offset="0%" stop-color="#' . $from . '"/>';
+        $svg .= '<stop offset="100%" stop-color="#' . $to . '"/>';
+        $svg .= '</linearGradient></defs>';
+        $svg .= '<rect width="128" height="128" rx="64" fill="url(#' . $gid . ')"/>';
+        $svg .= '<text x="64" y="64" dominant-baseline="central" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="46" font-weight="700" fill="#fff">' . htmlspecialchars($initials) . '</text>';
         $svg .= '</svg>';
 
         return 'data:image/svg+xml;base64,' . base64_encode($svg);

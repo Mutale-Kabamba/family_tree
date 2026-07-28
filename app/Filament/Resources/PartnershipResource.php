@@ -17,7 +17,9 @@ class PartnershipResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-heart';
 
-    protected static ?string $navigationGroup = 'Family Lineage';
+    protected static ?string $navigationGroup = 'System Administration';
+
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $label = 'Spouse & Partnership';
 
@@ -40,9 +42,13 @@ class PartnershipResource extends Resource
 
                     Forms\Components\Select::make('status')
                         ->options([
-                            'married' => 'Married',
-                            'partnered' => 'Partnered',
-                            'divorced' => 'Divorced',
+                            'married'   => '💍 Married',
+                            'fiance'    => '💎 Fiancé / Fiancée',
+                            'girlfriend' => '❤️ Girlfriend / Boyfriend',
+                            'co-parent' => '👶 Co-Parent (Unmarried)',
+                            'partnered' => '🤝 Partnered',
+                            'divorced'  => '💔 Divorced',
+                            'widowed'   => '🕊️ Widowed',
                         ])
                         ->default('married')
                         ->required(),
@@ -68,11 +74,25 @@ class PartnershipResource extends Resource
 
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'married'   => '💍 Married',
+                        'fiance'    => '💎 Fiancé/Fiancée',
+                        'girlfriend' => '❤️ Partner',
+                        'co-parent' => '👶 Co-Parent',
+                        'partnered' => '🤝 Partnered',
+                        'divorced'  => '💔 Divorced',
+                        'widowed'   => '🕊️ Widowed',
+                        default     => ucfirst($state),
+                    })
                     ->color(fn (string $state): string => match ($state) {
-                        'married' => 'success',
+                        'married'   => 'success',
+                        'fiance'    => 'info',
+                        'girlfriend' => 'primary',
+                        'co-parent' => 'warning',
                         'partnered' => 'info',
-                        'divorced' => 'danger',
-                        default => 'gray',
+                        'divorced'  => 'danger',
+                        'widowed'   => 'gray',
+                        default     => 'gray',
                     }),
 
                 Tables\Columns\TextColumn::make('marriage_date')
@@ -80,12 +100,15 @@ class PartnershipResource extends Resource
                     ->sortable(),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->visible(fn () => auth()->user()?->isSuperAdmin()),
+                Tables\Actions\DeleteAction::make()
+                    ->visible(fn () => auth()->user()?->isSuperAdmin()),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->visible(fn () => auth()->user()?->isSuperAdmin()),
                 ]),
             ]);
     }

@@ -1,0 +1,75 @@
+/*
+ * GeneaTree — Filament Admin Panel Theme
+ * Glassmorphism dark-slate palette with indigo accents
+ */
+
+/* ── Global body ── */
+.fi-body {
+    background: #0c1222 !important;
+}
+
+/* ── Sidebar ── */
+.fi-sidebar {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.97), rgba(10, 16, 33, 0.99)) !important;
+    border-right: 1px solid rgba(51, 65, 85, 0.25) !important;
+}
+
+.fi-sidebar-header {
+    border-bottom: 1px solid rgba(51, 65, 85, 0.2) !important;
+}
+
+/* Sidebar nav items */
+.fi-sidebar-item > a,
+.fi-sidebar-item > button {
+    border-radius: 0.5rem;
+    transition: all 0.15s ease;
+}
+
+.fi-sidebar-item-active > a,
+.fi-sidebar-item-active > button {
+    background: rgba(99, 102, 241, 0.12) !important;
+    border-left: 2px solid #818cf8 !important;
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-label {
+    color: #a5b4fc !important;
+    font-weight: 600 !important;
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-icon {
+    color: #818cf8 !important;
+}
+
+/* ── Main content area ── */
+.fi-main-ctn,
+.fi-main {
+    background: #0f172a !important;
+}
+
+/* ── Topbar ── */
+.fi-topbar {
+    background: rgba(15, 23, 42, 0.85) !important;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.2) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* ── Stat widgets ── */
+.fi-wi-stats-overview-stat {
+    background: rgba(30, 41, 59, 0.6) !important;
+    border: 1px solid rgba(51, 65, 85, 0.35) !important;
+    border-radius: 1rem !important;
+}
+
+/* ── Page header ── */
+.fi-header-heading {
+    letter-spacing: -0.015em;
+}
+
+/* ── Navigation group labels ── */
+.fi-sidebar-group-label {
+    letter-spacing: 0.06em;
+    font-size: 0.65rem !important;
+    text-transform: uppercase;
+    opacity: 0.5;
+}

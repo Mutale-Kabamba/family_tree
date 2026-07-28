@@ -10,55 +10,56 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StatsOverviewWidget extends BaseWidget
 {
+    protected static ?string $pollingInterval = '60s';
+
     protected function getStats(): array
     {
-        $user = auth()->user();
+        $user   = auth()->user();
         $member = $user?->familyMember;
 
-        // Lineage Stats
-        $totalMembers = FamilyMember::count();
-        $livingMembers = FamilyMember::whereNull('death_date')->count();
-        $totalGenerations = FamilyMember::max('generation_level') ?? 0;
+        // ── Lineage stats ──
+        $totalMembers      = FamilyMember::count();
+        $livingMembers     = FamilyMember::whereNull('death_date')->count();
+        $deceasedMembers   = FamilyMember::whereNotNull('death_date')->count();
+        $totalGenerations  = FamilyMember::max('generation_level') ?? 0;
         $totalPartnerships = Partnership::count();
 
-        // My Family Stats
-        $myChildrenCount = $member ? $member->children()->count() : 0;
-        $myDescendants = $member ? $member->descendant_count : 0;
-        $mySpousesCount = $member ? $member->spouses->count() : 0;
-        $targetLevel = $user && $user->generation_level < 4 ? ($user->generation_level + 1) : 'N/A';
+        // ── My Family stats ──
+        $myChildrenCount  = $member ? $member->children()->count() : 0;
+        $myDescendants    = $member ? $member->descendant_count : 0;
+        $mySpousesCount   = $member ? $member->spouses->count() : 0;
+        $myRole           = $member ? $member->dynamic_role : 'N/A';
 
         return [
-            // --- 1. Family Lineage Stats ---
-            Stat::make('Lineage: Total Members', $totalMembers)
-                ->description('System-wide family tree count')
+            Stat::make('Family Members', $totalMembers)
+                ->description("{$totalGenerations} generations")
                 ->descriptionIcon('heroicon-m-user-group')
+                ->color('primary'),
+
+            Stat::make('Living', $livingMembers)
+                ->description("{$deceasedMembers} deceased")
+                ->descriptionIcon('heroicon-m-heart')
                 ->color('success'),
 
-            Stat::make('Lineage: Living Relatives', $livingMembers)
-                ->description('Active living relatives')
+            Stat::make('Partnerships', $totalPartnerships)
+                ->description('Marriages & unions')
                 ->descriptionIcon('heroicon-m-heart')
-                ->color('emerald'),
+                ->color('danger'),
 
-            Stat::make('Lineage: Generations', "{$totalGenerations} Tiers")
-                ->description('Deepest hierarchical level')
-                ->descriptionIcon('heroicon-m-sparkles')
-                ->color('purple'),
-
-            // --- 2. My Family Stats ---
-            Stat::make('My Family: Children', $myChildrenCount)
-                ->description("Managed Level {$targetLevel} offspring")
-                ->descriptionIcon('heroicon-m-user-plus')
+            Stat::make('My Role', $myRole)
+                ->description("Gen {$user?->generation_level}")
+                ->descriptionIcon('heroicon-m-identification')
                 ->color('info'),
 
-            Stat::make('My Family: Descendants', $myDescendants)
-                ->description('Total under your sub-tree branch')
-                ->descriptionIcon('heroicon-m-chart-bar')
-                ->color('warning'),
+            Stat::make('My Children', $myChildrenCount)
+                ->description("{$myDescendants} total descendants")
+                ->descriptionIcon('heroicon-m-user-plus')
+                ->color('primary'),
 
-            Stat::make('My Family: Spouses', $mySpousesCount)
-                ->description('Partners linked to your node')
+            Stat::make('My Partners', $mySpousesCount)
+                ->description('Spouse & partner links')
                 ->descriptionIcon('heroicon-m-heart')
-                ->color('rose'),
+                ->color('danger'),
         ];
     }
 }

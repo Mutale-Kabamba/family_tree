@@ -11,11 +11,13 @@
 
     $badgeText = match($status) {
         'married'   => $genderTerm,
+        'fiance'    => $spouse->gender === 'female' ? 'Fiancée' : ($spouse->gender === 'male' ? 'Fiancé' : 'Fiancé(e)'),
+        'girlfriend'=> $spouse->gender === 'female' ? 'Girlfriend' : ($spouse->gender === 'male' ? 'Boyfriend' : 'Partner'),
+        'co-parent' => $spouse->gender === 'female' ? 'Baby Mama' : ($spouse->gender === 'male' ? 'Baby Daddy' : 'Co-Parent'),
         'divorced'  => 'Ex-' . $genderTerm,
         'widowed'   => 'Widowed',
-        'co-parent' => 'Co-Parent',
-        'partner'   => 'Co-Parent',
-        default     => 'Partner',
+        'partnered', 'partner' => 'Partner',
+        default     => ucfirst($status),
     };
 
     $theme = match($status) {
@@ -29,15 +31,25 @@
             'button'   => 'border-rose-200 bg-white hover:bg-rose-100/70 text-rose-700',
             'dot'      => 'bg-rose-400',
         ],
-        'divorced'  => [
-            'card'     => 'bg-slate-50/90 border-slate-300 hover:border-slate-400 hover:bg-slate-100/60',
-            'accent'   => 'bg-slate-400',
-            'ring'     => 'ring-slate-300',
-            'badge'    => 'bg-slate-100 text-slate-700 border-slate-200',
-            'name'     => 'text-slate-900',
-            'subtext'  => 'text-slate-400',
-            'button'   => 'border-slate-200 bg-white hover:bg-slate-100/70 text-slate-700',
-            'dot'      => 'bg-slate-400',
+        'fiance'   => [
+            'card'     => 'bg-pink-50/90 border-pink-200 hover:border-pink-300 hover:bg-pink-100/60',
+            'accent'   => 'bg-gradient-to-r from-pink-400 to-rose-400',
+            'ring'     => 'ring-pink-300',
+            'badge'    => 'bg-pink-100 text-pink-700 border-pink-200',
+            'name'     => 'text-pink-950',
+            'subtext'  => 'text-pink-400',
+            'button'   => 'border-pink-200 bg-white hover:bg-pink-100/70 text-pink-700',
+            'dot'      => 'bg-pink-400',
+        ],
+        'girlfriend' => [
+            'card'     => 'bg-purple-50/90 border-purple-200 hover:border-purple-300 hover:bg-purple-100/60',
+            'accent'   => 'bg-purple-400',
+            'ring'     => 'ring-purple-300',
+            'badge'    => 'bg-purple-100 text-purple-700 border-purple-200',
+            'name'     => 'text-purple-950',
+            'subtext'  => 'text-purple-400',
+            'button'   => 'border-purple-200 bg-white hover:bg-purple-100/70 text-purple-700',
+            'dot'      => 'bg-purple-400',
         ],
         'co-parent', 'partner' => [
             'card'     => 'bg-amber-50/90 border-amber-300 hover:border-amber-400 hover:bg-amber-100/60',
@@ -48,6 +60,16 @@
             'subtext'  => 'text-amber-500',
             'button'   => 'border-amber-300 bg-white hover:bg-amber-100/70 text-amber-800',
             'dot'      => 'bg-amber-400',
+        ],
+        'divorced'  => [
+            'card'     => 'bg-slate-50/90 border-slate-300 hover:border-slate-400 hover:bg-slate-100/60',
+            'accent'   => 'bg-slate-400',
+            'ring'     => 'ring-slate-300',
+            'badge'    => 'bg-slate-100 text-slate-700 border-slate-200',
+            'name'     => 'text-slate-900',
+            'subtext'  => 'text-slate-400',
+            'button'   => 'border-slate-200 bg-white hover:bg-slate-100/70 text-slate-700',
+            'dot'      => 'bg-slate-400',
         ],
         'widowed'   => [
             'card'     => 'bg-indigo-50/90 border-indigo-200 hover:border-indigo-300 hover:bg-indigo-100/60',
